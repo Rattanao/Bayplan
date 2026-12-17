@@ -84,6 +84,14 @@ button:focus-visible, .drop:focus-visible { outline: 2px solid var(--navy-text);
 .n.ok { color: var(--ok); } .n.warn { color: var(--warn); }
 .msg { color: var(--ok); font-weight: 600; }
 .note { margin: 14px 0 10px; font-size: 14px; color: var(--muted); }
+.guide { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: 14px; }
+.guide > summary { padding: 10px 14px; font-weight: 700; color: var(--navy-text); cursor: pointer; }
+.guide details { border-top: 1px solid var(--line); }
+.guide details > summary { padding: 9px 14px 9px 26px; cursor: pointer; font-weight: 600; color: var(--text); }
+.guide details[open] > summary { background: rgba(44,79,124,.13); color: var(--navy-text); }
+.guide ul { margin: 6px 0 10px; padding: 0 16px 0 46px; line-height: 1.7; color: var(--text); }
+.guide code { background: rgba(44,79,124,.13); color: var(--navy-text); padding: 1px 6px; border-radius: 4px; }
+.guide .hint { margin: 0; padding: 9px 14px; border-top: 1px solid var(--line); color: #c62828; font-weight: 600; }
 .out { overflow: auto; border: 1px solid var(--line); border-radius: 6px; max-height: 60vh; background: var(--input-bg); }
 pre { margin: 0; padding: 10px 12px; font: 12.5px/1.2 "IBM Plex Mono", monospace; white-space: pre; }
 mark { background: var(--hit); color: inherit; }
@@ -111,7 +119,15 @@ mark { background: var(--hit); color: inherit; }
       <label class="fld-lb" for="agents">เอเย่นต์ที่เปลี่ยนเป็น HUL</label>
       <input type="text" id="agents" value="HAL,HAC,HAS,HUL" autocomplete="off" spellcheck="false">
     </div>
-    <p class="note">HAL / HAC / HAS → HUL · ตู้เย็น (RF / 22RE / 45RE) ลด TEMP 1 ตำแหน่ง (-250C → -25C) รวมตู้ที่เป็น HUL อยู่แล้ว · ตั้งแต่บรรทัด ***Refer to the following remark. / IMDG คงเดิม · ประมวลผลในเบราว์เซอร์ ไม่มีการอัปโหลดไฟล์</p>
+    <details class="guide">
+      <summary>📖 คู่มือ / กฎการตรวจ (กดเพื่อเปิด)</summary>
+      <details><summary>1. สิ่งที่แก้</summary><ul>
+        <li>HAL / HAC / HAS → HUL</li>
+        <li>ตู้เย็น (RF / 22RE / 45RE) ลด TEMP 1 ตำแหน่ง (-250C → -25C) รวมตู้ที่เป็น HUL อยู่แล้ว</li>
+        <li>ตั้งแต่บรรทัด ***Refer to the following remark. / IMDG คงเดิม</li>
+      </ul></details>
+      <p class="hint">ประมวลผลในเบราว์เซอร์ ไม่มีการอัปโหลดไฟล์</p>
+    </details>
   </div>
 
   <div class="card">
