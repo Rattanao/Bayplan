@@ -14,6 +14,7 @@ from pathlib import Path
 REMARK_START = "***Refer to the following remark."
 CONTAINER_RE = re.compile(r"^\d{6} [A-Z]{4}\d{7} ")
 TEMP_RE = re.compile(r"(-?\d+)\d([CF])")
+ONE_DIGIT_RE = re.compile(r"(?<!\d)([1-9][CF])  ")  # -5C, not 0C
 REEFER_RE = re.compile(r"\s*(RF)?\s*-?\d+[CF]")  # "-250C", "RF-200C", "RF  30C"
 
 
@@ -27,8 +28,12 @@ def port_of(line):  # PUSBKK -> BKK
 
 def fix_temp(line):
     # -250C -> -25C (one space after C keeps the column width)
+    # one digit only: -5C -> -0.5C (takes the two spaces after C)
     a, b = 52, 80
-    return line[:a] + TEMP_RE.sub(r"\1\2 ", line[a:b], count=1) + line[b:]
+    seg, n = TEMP_RE.subn(r"\1\2 ", line[a:b], count=1)
+    if not n:
+        seg = ONE_DIGIT_RE.sub(r"0.\1", seg, count=1)
+    return line[:a] + seg + line[b:]
 
 
 def convert(text, agents, ports):

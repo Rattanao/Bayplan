@@ -38,7 +38,9 @@ Container line columns (1-based): bay 1-6 · container 8-18 · **agent 20-22** �
   loses one digit, padded with a space so the columns stay put:
   `RF20135F   -250C  ` → `RF20135F   -25C   `, `-180C` → `-18C`, `50C` → `5C`, `70C` → `7C`.
   Some files put `RF` before the temperature: `RF20238F RF-200C` → `RF20238F RF-20C`,
-  `RF  30C` → `RF  3C`. A one-digit `0C` (`RF   0C`) stays as is.
+  `RF  30C` → `RF  3C`. 
+  **One digit only → `0.` in front** (the last digit is the decimal): `-5C` → `-0.5C`, `5C` → `0.5C`;
+  the two spaces after `C` are used up so the columns stay put. `0C` stays as is.
 - **A line that is HUL already**: only the temperature changes (if it is a reefer), e.g.
   `SEKU9002610 HUL     SGNBKK           22RE238F   -180C` → `… 22RE238F   -18C`.
 - POL/POD can start with any port (`PUSBKK`, `SGNBKK`, `SGNLCH` …); only the last 3 letters
@@ -56,6 +58,8 @@ Checked on HAHM2613S-SGN.ASC: 719 → 286 kept (BKK 145, LCH 141), 433 cut, 16 r
 changed (22RE / 45RE, all already HUL).
 Checked on SWVG2614S - VNSGN DEP.ASC: 775 → 90 HAS kept (BKK 54, LCH 36), 685 cut, 7 reefer
 temps changed (RF-prefixed: RF-200C → RF-20C …; RF   0C unchanged).
+Checked on SWDN2613SSHA DEP.ASC: 773 → 143 HAS kept (BKK 89, LCH 54), 630 cut, 5 reefer temps
+changed (10C → 1C ×3, -10C → -1C, TEMU9748811 -5C → -0.5C), 5 at 0C unchanged.
 
 ## Input
 
@@ -68,6 +72,7 @@ temps changed (RF-prefixed: RF-200C → RF-20C …; RF   0C unchanged).
    ```bash
    PYTHONIOENCODING=utf-8 python "<skill dir>/scripts/bayplan_hul.py" "<folder containing input>" --ports LCH,BKK
    ```
+   If `python` is "not found" (Microsoft Store shortcut), use `py` instead.
    (`--ports LCH` or `--ports BKK` for one port only; `--agents` changes the agent list.)
 2. Report to the user, in Thai: the job file name, containers total / kept (per port) / cut,
    the RF temps changed, and the output path. If the user sent CNTRS lists for LCH / BKK,

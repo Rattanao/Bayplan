@@ -123,7 +123,7 @@ mark { background: var(--hit); color: inherit; }
       <summary>📖 คู่มือ / กฎการตรวจ (กดเพื่อเปิด)</summary>
       <details><summary>1. สิ่งที่แก้</summary><ul>
         <li>HAL / HAC / HAS → HUL</li>
-        <li>ตู้เย็น (RF / 22RE / 45RE) ลด TEMP 1 ตำแหน่ง (-250C → -25C) รวมตู้ที่เป็น HUL อยู่แล้ว</li>
+        <li>ตู้เย็น (RF / 22RE / 45RE) ลด TEMP 1 ตำแหน่ง (-250C → -25C) · เลขหลักเดียวเติม 0. (-5C → -0.5C) · 0C คงเดิม · รวมตู้ที่เป็น HUL อยู่แล้ว</li>
         <li>ตั้งแต่บรรทัด ***Refer to the following remark. / IMDG คงเดิม</li>
       </ul></details>
       <p class="hint">ประมวลผลในเบราว์เซอร์ ไม่มีการอัปโหลดไฟล์</p>
@@ -153,9 +153,12 @@ const portOf  = l => l.substr(30, 3);          // PUSBKK -> BKK
 const isReefer = l => /^\s*(RF)?\s*-?\d+[CF]/.test(l.slice(52, 80));
 
 // -250C -> -25C (keeps width by padding one space after C)
+// one digit only: -5C -> -0.5C (takes the two spaces after C); 0C stays
 function fixTemp(line) {
   const a = 52, b = 80;           // temperature field after the type code
-  const seg = line.slice(a, b).replace(/(-?\d+)\d([CF])/, "$1$2 ");
+  const old = line.slice(a, b);
+  let seg = old.replace(/(-?\d+)\d([CF])/, "$1$2 ");
+  if (seg === old) seg = old.replace(/(^|\D)([1-9][CF])  /, "$10.$2");
   return line.slice(0, a) + seg + line.slice(b);
 }
 
@@ -176,7 +179,7 @@ function convert(text, opts) {
     const m = [[19, 22]];
     if (isReefer(n)) {
       const f = fixTemp(n);
-      if (f !== n) { st.reefer++; const i = f.slice(52).search(/-?\d+[CF]/) + 52; m.push([i, f.slice(i).search(/[CF]/) + i + 1]); }
+      if (f !== n) { st.reefer++; const i = f.slice(52).search(/-?[\d.]+[CF]/) + 52; m.push([i, f.slice(i).search(/[CF]/) + i + 1]); }
       n = f;
     }
     st.kept++; st.byPort[portOf(n)] = (st.byPort[portOf(n)] || 0) + 1;
