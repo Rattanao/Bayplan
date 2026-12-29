@@ -13,8 +13,7 @@ from pathlib import Path
 
 REMARK_START = "***Refer to the following remark."
 CONTAINER_RE = re.compile(r"^\d{6} [A-Z]{4}\d{7} ")
-TEMP_RE = re.compile(r"(-?\d+)\d([CF])")
-ONE_DIGIT_RE = re.compile(r"(?<!\d)([1-9][CF])  ")  # -5C, not 0C
+TEMP_RE = re.compile(r"(-?)(\d+)([CF]) *")
 REEFER_RE = re.compile(r"\s*(RF)?\s*-?\d+[CF]")  # "-250C", "RF-200C", "RF  30C"
 
 
@@ -27,13 +26,15 @@ def port_of(line):  # PUSBKK -> BKK
 
 
 def fix_temp(line):
-    # -250C -> -25C (one space after C keeps the column width)
-    # one digit only: -5C -> -0.5C (takes the two spaces after C)
+    # the last digit is the decimal: -250C -> -25C, -25C -> -2.5C, -5C -> -0.5C, 0C stays
+    # the spaces after C take up the difference, so the columns stay put
+    def tenths(m):
+        sign, d, unit = m.groups()
+        dec = "" if d[-1] == "0" else "." + d[-1]
+        return (sign + (d[:-1] or "0") + dec + unit).ljust(len(m[0]))
+
     a, b = 52, 80
-    seg, n = TEMP_RE.subn(r"\1\2 ", line[a:b], count=1)
-    if not n:
-        seg = ONE_DIGIT_RE.sub(r"0.\1", seg, count=1)
-    return line[:a] + seg + line[b:]
+    return line[:a] + TEMP_RE.sub(tenths, line[a:b], count=1) + line[b:]
 
 
 def convert(text, agents, ports):

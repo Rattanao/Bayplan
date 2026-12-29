@@ -38,7 +38,8 @@ Container line columns (1-based): bay 1-6 · container 8-18 · **agent 20-22** �
   loses one digit, padded with a space so the columns stay put:
   `RF20135F   -250C  ` → `RF20135F   -25C   `, `-180C` → `-18C`, `50C` → `5C`, `70C` → `7C`.
   Some files put `RF` before the temperature: `RF20238F RF-200C` → `RF20238F RF-20C`,
-  `RF  30C` → `RF  3C`. 
+  `RF  30C` → `RF  3C`.
+  **Last digit not 0 → keep it as a decimal**: `-25C` → `-2.5C`, `-185C` → `-18.5C` (never `-2C` / `-18C`).
   **One digit only → `0.` in front** (the last digit is the decimal): `-5C` → `-0.5C`, `5C` → `0.5C`;
   the two spaces after `C` are used up so the columns stay put. `0C` stays as is.
 - **A line that is HUL already**: only the temperature changes (if it is a reefer), e.g.

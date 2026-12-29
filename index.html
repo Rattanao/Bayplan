@@ -123,7 +123,7 @@ mark { background: var(--hit); color: inherit; }
       <summary>📖 คู่มือ / กฎการตรวจ (กดเพื่อเปิด)</summary>
       <details><summary>1. สิ่งที่แก้</summary><ul>
         <li>HAL / HAC / HAS → HUL</li>
-        <li>ตู้เย็น (RF / 22RE / 45RE) ลด TEMP 1 ตำแหน่ง (-250C → -25C) · เลขหลักเดียวเติม 0. (-5C → -0.5C) · 0C คงเดิม · รวมตู้ที่เป็น HUL อยู่แล้ว</li>
+        <li>ตู้เย็น (RF / 22RE / 45RE) ลด TEMP 1 ตำแหน่ง: ท้ายเป็น 0 ตัดทิ้ง (-250C → -25C) · ท้ายไม่ใช่ 0 ใส่จุด (-25C → -2.5C) · หลักเดียวเติม 0. (-5C → -0.5C) · 0C คงเดิม · รวมตู้ที่เป็น HUL อยู่แล้ว</li>
         <li>ตั้งแต่บรรทัด ***Refer to the following remark. / IMDG คงเดิม</li>
       </ul></details>
       <p class="hint">ประมวลผลในเบราว์เซอร์ ไม่มีการอัปโหลดไฟล์</p>
@@ -152,13 +152,12 @@ const portOf  = l => l.substr(30, 3);          // PUSBKK -> BKK
 // sometimes with an RF prefix: "-250C", "RF-200C", "RF  30C"
 const isReefer = l => /^\s*(RF)?\s*-?\d+[CF]/.test(l.slice(52, 80));
 
-// -250C -> -25C (keeps width by padding one space after C)
-// one digit only: -5C -> -0.5C (takes the two spaces after C); 0C stays
+// the last digit is the decimal: -250C -> -25C, -25C -> -2.5C, -5C -> -0.5C, 0C stays
+// the spaces after C take up the difference, so the columns stay put
 function fixTemp(line) {
   const a = 52, b = 80;           // temperature field after the type code
-  const old = line.slice(a, b);
-  let seg = old.replace(/(-?\d+)\d([CF])/, "$1$2 ");
-  if (seg === old) seg = old.replace(/(^|\D)([1-9][CF])  /, "$10.$2");
+  const seg = line.slice(a, b).replace(/(-?)(\d+)([CF]) */, (m, sign, d, unit) =>
+    (sign + (d.slice(0, -1) || "0") + (d.endsWith("0") ? "" : "." + d.slice(-1)) + unit).padEnd(m.length));
   return line.slice(0, a) + seg + line.slice(b);
 }
 
